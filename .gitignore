@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+
+# Virtual environment
+venv/
+.venv/
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code
+.claude/
+
+# HailoRT runtime logs
+hailort.log
+
+# LaTeX build artifacts
+docs/*.aux
+docs/*.log
+docs/*.fls
+docs/*.fdb_latexmk
+docs/*.toc
+docs/*.out
+docs/*.synctex.gz
+docs/*.bbl
+docs/*.blg
+
+# Generated models (reproducible via scripts)
+models/synthetic/onnx/
+models/synthetic/hef/
+models/real/onnx/
+models/real/hef/
+models/real/custom_model_manifest.json
+models/synthetic/operator_manifest.json

@@ -1,0 +1,19 @@
+{
+  "npu": {
+    "samples_count": 149,
+    "analysis": {
+      "duration_s": 300,
+      "total_inferences": 24031,
+      "temp_start": 56.5,
+      "temp_end": 58.7,
+      "temp_max": 59.3,
+      "temp_rise": 2.2,
+      "fps_mean": 80.2,
+      "fps_std": 2.8,
+      "fps_early_mean": 80.5,
+      "fps_late_mean": 80.5,
+      "fps_degradation_pct": -0.1,
+      "throttling_detected": "False"
+    }
+  }
+}

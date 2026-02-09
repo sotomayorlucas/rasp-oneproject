@@ -1,0 +1,68 @@
+{
+  "pcie_config": {
+    "lspci_output": "0001:01:00.0 Co-processor: Hailo Technologies Ltd. Hailo-8 AI Processor (rev 01)\n\tSubsystem: Hailo Technologies Ltd. Hailo-8 AI Processor\n\tControl: I/O- Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-\n\tStatus: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-\n\tLatency: 0\n\tInterrupt: pin A routed to IRQ 38\n\tRegion 0: Memory at 1800000000 (64-bit, prefetchable) [size=16K]\n\tRegion 2: Memory at 1800008000 (64-bit, prefetchable) [size=4K]\n\tRegion 4: Memory at 1800004000 (64-bit, prefetchable) [size=16K]\n\tCapabilities: <access denied>\n\tKernel driver in use: hailo\n\tKernel modules: hailo_pci"
+  },
+  "hailortcli_bandwidth": {
+    "error": "A subcommand is required\nRun with --help for more information.",
+    "status": "failed"
+  },
+  "host_bandwidth": [
+    {
+      "size_mb": 0.1,
+      "size_bytes": 104857,
+      "host_memcpy_ms": 0.005,
+      "host_bandwidth_mb_s": 20897.7,
+      "pcie_theoretical_mb_s": 985.0
+    },
+    {
+      "size_mb": 0.5,
+      "size_bytes": 524288,
+      "host_memcpy_ms": 0.037,
+      "host_bandwidth_mb_s": 13557.0,
+      "pcie_theoretical_mb_s": 985.0
+    },
+    {
+      "size_mb": 1.0,
+      "size_bytes": 1048576,
+      "host_memcpy_ms": 0.104,
+      "host_bandwidth_mb_s": 9584.2,
+      "pcie_theoretical_mb_s": 985.0
+    },
+    {
+      "size_mb": 2.0,
+      "size_bytes": 2097152,
+      "host_memcpy_ms": 0.297,
+      "host_bandwidth_mb_s": 6740.0,
+      "pcie_theoretical_mb_s": 985.0
+    },
+    {
+      "size_mb": 5.0,
+      "size_bytes": 5242880,
+      "host_memcpy_ms": 1.14,
+      "host_bandwidth_mb_s": 4384.7,
+      "pcie_theoretical_mb_s": 985.0
+    },
+    {
+      "size_mb": 10.0,
+      "size_bytes": 10485760,
+      "host_memcpy_ms": 2.212,
+      "host_bandwidth_mb_s": 4520.2,
+      "pcie_theoretical_mb_s": 985.0
+    },
+    {
+      "size_mb": 20.0,
+      "size_bytes": 20971520,
+      "host_memcpy_ms": 3.756,
+      "host_bandwidth_mb_s": 5325.5,
+      "pcie_theoretical_mb_s": 985.0
+    },
+    {
+      "size_mb": 50.0,
+      "size_bytes": 52428800,
+      "host_memcpy_ms": 16.342,
+      "host_bandwidth_mb_s": 3059.5,
+      "pcie_theoretical_mb_s": 985.0
+    }
+  ],
+  "inference_breakdown": []
+}

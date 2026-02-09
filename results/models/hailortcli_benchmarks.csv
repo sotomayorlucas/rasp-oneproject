@@ -1,0 +1,9 @@
+model,hef_file,hef_size_mb,fps_hw_only,fps_streaming,hw_latency_ms
+resnet_v1_50,resnet_v1_50_h8l.hef,44,47.45,47.55,15.36
+yolov6n,yolov6n_h8l.hef,14,355.17,355.14,6.98
+yolov8s,yolov8s_h8l.hef,35,58.61,58.61,13.10
+yolov5n_seg,yolov5n_seg_h8l_mz.hef,7.5,64.89,64.89,14.21
+scrfd_2.5g,scrfd_2.5g_h8l.hef,5.6,175.52,175.53,5.00
+yolox_s_leaky,yolox_s_leaky_h8l_rpi.hef,22,60.60,60.60,14.71
+yolov5s_personface,yolov5s_personface_h8l.hef,27,64.56,64.56,13.69
+yolov8s_pose,yolov8s_pose_h8l_pi.hef,24,50.33,50.33,18.88

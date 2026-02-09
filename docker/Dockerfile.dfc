@@ -1,0 +1,45 @@
+# Dockerfile.dfc — Hailo DFC (Dataflow Compiler) environment
+# This runs x86_64 via QEMU emulation on ARM hosts
+#
+# Usage:
+#   docker build -t hailo-dfc -f docker/Dockerfile.dfc docker/
+#   docker run --rm -v $(pwd)/models:/models hailo-dfc \
+#       hailo compiler --hw-arch hailo8l /models/synthetic/conv2d_3x3.onnx -o /models/synthetic/
+#
+# NOTE: If Hailo's official Docker image is available, prefer pulling it directly:
+#   docker pull hailo_ai/hailo_sw_suite:latest
+#   docker run --platform linux/amd64 --rm -v $(pwd)/models:/models hailo_ai/hailo_sw_suite \
+#       hailo compiler --hw-arch hailo8l /models/synthetic/conv2d_3x3.onnx
+
+FROM --platform=linux/amd64 ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONDONTWRITEBYTECODE=1
+
+RUN apt-get update && apt-get install -y \
+    python3 python3-pip python3-venv \
+    wget curl git \
+    libgl1-mesa-glx libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# The Hailo DFC is proprietary and requires a Hailo Developer Zone account.
+# You must download the DFC .whl or .deb from:
+#   https://hailo.ai/developer-zone/software-downloads/
+#
+# Option A: Copy the DFC wheel into this directory and uncomment:
+# COPY hailo_dataflow_compiler-*.whl /tmp/
+# RUN pip3 install /tmp/hailo_dataflow_compiler-*.whl
+#
+# Option B: If you have access to Hailo's apt repo:
+# RUN echo "deb https://hailo.ai/... /" > /etc/apt/sources.list.d/hailo.list && \
+#     apt-get update && apt-get install -y hailo-dataflow-compiler
+#
+# Option C: Use Hailo's official Docker image instead of building this one.
+# This is the recommended approach:
+#   docker pull hailo_ai/hailo_sw_suite:2024-10
+
+# Placeholder — replace with actual DFC installation
+RUN pip3 install numpy onnx
+
+WORKDIR /models
+ENTRYPOINT ["bash"]

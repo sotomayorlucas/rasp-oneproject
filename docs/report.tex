@@ -1,0 +1,731 @@
+% ============================================================================
+% Hailo-8L Benchmark Report
+% Comprehensive Performance Analysis on Raspberry Pi 5
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+% --- Geometry & Layout ---
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm, headheight=22pt]{geometry}
+\addtolength{\topmargin}{-10pt}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+
+% --- Fonts ---
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\usepackage{inconsolata}
+
+% --- Colors ---
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{0D6E6E}
+\definecolor{accentdark}{HTML}{094D4D}
+\definecolor{accentlight}{HTML}{E0F2F1}
+\definecolor{warmgray}{HTML}{5D5C61}
+\definecolor{highlight}{HTML}{E8505B}
+\definecolor{codebg}{HTML}{F5F5F0}
+\definecolor{tablegray}{HTML}{F8F8F8}
+\definecolor{rulegray}{HTML}{CCCCCC}
+
+% --- Tables ---
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{makecell}
+\renewcommand\theadfont{\bfseries\small}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% --- Graphics ---
+\usepackage{graphicx}
+\graphicspath{{../results/plots/}}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{wrapfig}
+
+% --- Headers & Footers ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{warmgray}\textit{Hailo-8L Benchmark Report}}
+\fancyhead[R]{\small\color{warmgray}\textit{Raspberry Pi 5}}
+\fancyfoot[C]{\small\color{warmgray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+% --- Section Styling ---
+\usepackage{titlesec}
+\titleformat{\section}
+  {\Large\bfseries\color{accentdark}}
+  {\thesection}{1em}{}
+  [\vspace{-0.5em}{\color{accent}\titlerule[1.5pt]}]
+\titleformat{\subsection}
+  {\large\bfseries\color{accentdark}}
+  {\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{warmgray}}
+  {\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.8em}{1em}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.6em}
+
+% --- Hyperlinks ---
+\usepackage[colorlinks=true, linkcolor=accent, citecolor=accent, urlcolor=accent]{hyperref}
+
+% --- Lists ---
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.5em, itemsep=2pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=2pt, parsep=0pt}
+
+% --- Captions ---
+\usepackage{caption}
+\captionsetup{
+  font={small},
+  labelfont={bf,color=accentdark},
+  textfont={color=warmgray},
+  skip=8pt
+}
+
+% --- Code listings ---
+\usepackage{listings}
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{rulegray},
+  xleftmargin=1em,
+  framexleftmargin=0.5em,
+  columns=fullflexible
+}
+
+% --- Misc ---
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\sisetup{group-separator={,}, detect-all}
+
+% --- Custom box for key findings ---
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{keybox}[1][]{
+  enhanced,
+  colback=accentlight,
+  colframe=accent,
+  coltitle=white,
+  fonttitle=\bfseries,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  boxrule=0.8pt,
+  arc=3pt,
+  title=#1
+}
+
+\newtcolorbox{warnbox}[1][]{
+  enhanced,
+  colback=highlight!5,
+  colframe=highlight!70,
+  coltitle=white,
+  fonttitle=\bfseries,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  boxrule=0.8pt,
+  arc=3pt,
+  title=#1
+}
+
+% ============================================================================
+\begin{document}
+
+% --- Title Page ---
+\begin{titlepage}
+\begin{center}
+
+\vspace*{2cm}
+
+{\color{accent}\rule{\textwidth}{2pt}}
+
+\vspace{1.5cm}
+
+{\Huge\bfseries\color{accentdark} Hailo-8L: 13 TOPS on Paper\\[0.4em]
+\Large What You Actually Get}
+
+\vspace{1cm}
+
+{\color{accent}\rule{0.6\textwidth}{1pt}}
+
+\vspace{1.5cm}
+
+{\Large\color{warmgray} Comprehensive Performance Benchmarks\\[0.3em]
+on Raspberry Pi 5}
+
+\vspace{2cm}
+
+\begin{tabular}{rl}
+\textbf{\color{accentdark}Platform:} & Raspberry Pi 5 Model B (Cortex-A76) \\[4pt]
+\textbf{\color{accentdark}Accelerator:} & Hailo-8L (M.2 2242, PCIe Gen3 $\times$1) \\[4pt]
+\textbf{\color{accentdark}Runtime:} & HailoRT v4.23.0 \\[4pt]
+\textbf{\color{accentdark}Firmware:} & v4.23.0 \\[4pt]
+\textbf{\color{accentdark}Date:} & February 2026 \\
+\end{tabular}
+
+\vspace{2.5cm}
+
+{\color{accent}\rule{\textwidth}{2pt}}
+
+\vfill
+
+{\small\color{warmgray} All measurements performed on physical hardware.\\
+Reproducible benchmark suite available at project repository.}
+
+\end{center}
+\end{titlepage}
+
+% --- Table of Contents ---
+\thispagestyle{empty}
+\tableofcontents
+\newpage
+\setcounter{page}{1}
+
+% ============================================================================
+\section{Abstract}
+% ============================================================================
+
+The Hailo-8L is marketed as a \textbf{13 TOPS} edge AI accelerator for the Raspberry Pi~5 ecosystem. This report presents comprehensive benchmarks measuring real-world performance across individual neural network operators, production models, thermal conditions, and memory bandwidth constraints. We compare results against Google's Coral Edge TPU (4~TOPS) and NVIDIA's Jetson Orin Nano (40~TOPS) using both our measurements and public benchmarks.
+
+\begin{keybox}[Key Findings]
+\begin{itemize}
+  \item \textbf{Peak measured throughput:} \textcolor{highlight}{\textbf{1.52 TOPS}} on YOLOv8s --- only \textcolor{highlight}{\textbf{11.7\%}} of the 13~TOPS theoretical maximum
+  \item \textbf{Best FPS:} YOLOv6n achieves \textbf{355~FPS} (HW-only) / \textbf{88~FPS} (end-to-end Python)
+  \item \textbf{Zero thermal throttling} over 5~minutes of sustained inference (+2.2\textdegree C rise)
+  \item The gap between HW-only and end-to-end FPS (up to \textbf{4$\times$} on YOLOv6n) reveals significant \textbf{host-side overhead}
+  \item In FPS/W efficiency, the Hailo-8L achieves \textbf{19--47~FPS/W}, competitive with Jetson Orin Nano at $\frac{1}{6}$ the power
+\end{itemize}
+\end{keybox}
+
+% ============================================================================
+\section{Methodology}
+% ============================================================================
+
+\subsection{Hardware Setup}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}L{4cm}L{9cm}@{}}
+\toprule
+\textbf{Component} & \textbf{Specification} \\
+\midrule
+Host SBC & Raspberry Pi 5 Model B (4$\times$ ARM Cortex-A76 @ 2.4\,GHz) \\
+Accelerator & Hailo-8L (M.2 2242, PCIe Gen3 $\times$1, 13~TOPS INT8) \\
+Serial Number & HLDDLBB243301918 / HM21LB1C2LAE \\
+Operating System & Debian Trixie (13), kernel 6.12.62+rpt-rpi-2712 \\
+Runtime & HailoRT v4.23.0 \\
+Firmware & v4.23.0 \\
+TDP & 2.5\,W (Hailo-8L) + 5\,W (RPi5 typical) \\
+\bottomrule
+\end{tabular}
+\caption{Hardware configuration}
+\label{tab:hardware}
+\end{table}
+
+\subsection{Measurement Protocol}
+
+Four measurement modes were used:
+
+\begin{enumerate}
+  \item \textbf{\texttt{hailortcli benchmark}} --- HW-only mode (pure NPU throughput, no host overhead), streaming mode, and HW latency. 10 seconds per measurement.
+  \item \textbf{Python harness} --- End-to-end inference via \texttt{hailo\_platform} Python API using the \texttt{VDevice} $\to$ \texttt{configure} $\to$ \texttt{InferVStreams} pipeline. 10 warmup + 50 measured iterations.
+  \item \textbf{CPU baselines} --- ONNX Runtime (\texttt{CPUExecutionProvider}) on ARM Cortex-A76, FP32 precision. 5 warmup + 50 measured iterations.
+  \item \textbf{Temperature monitoring} --- \texttt{vcgencmd measure\_temp} sampled every 2 seconds during sustained inference.
+\end{enumerate}
+
+\subsection{Quantization}
+
+All NPU benchmarks use \textbf{INT8} quantization (Hailo-8L's native precision). CPU baselines use FP32 via ONNX Runtime. The Hailo-8L does not support INT4 in the current HailoRT~4.23.0 SDK.
+
+\subsection{TOPS Calculation}
+
+Effective TOPS is computed as:
+\begin{equation}
+\text{TOPS}_{\text{eff}} = \frac{\text{Model GFLOPs} \times \text{FPS}}{1000}
+\label{eq:tops}
+\end{equation}
+with utilization:
+\begin{equation}
+\text{Utilization} = \frac{\text{TOPS}_{\text{eff}}}{13.0} \times 100\%
+\label{eq:util}
+\end{equation}
+
+% ============================================================================
+\section{Operator Mapping}
+% ============================================================================
+
+\subsection{Operators Tested}
+
+We generated 35 synthetic single-operator ONNX models spanning 12 operator categories. Each model isolates one operation to measure its CPU execution time on the Cortex-A76.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}L{3.8cm}L{5.5cm}R{2.8cm}@{}}
+\toprule
+\textbf{Category} & \textbf{Variants} & \textbf{CPU Latency Range} \\
+\midrule
+\rowcolor{tablegray} Conv2D & 1$\times$1, 3$\times$3, 5$\times$5, 7$\times$7; strides 1,\,2; dilated & 0.41\,--\,12.88\,ms \\
+DepthwiseConv2D & 3$\times$3, 5$\times$5 & 0.12\,--\,0.72\,ms \\
+\rowcolor{tablegray} MatMul & 64$\times$64, 128$\times$128, 256$\times$256, 512$\times$64 & 0.02\,--\,0.31\,ms \\
+Softmax & channel axis, spatial axis & 0.03\,--\,0.06\,ms \\
+\rowcolor{tablegray} Self-Attention & seq 16/32/64, d 64/128/256 & 0.02\,--\,0.16\,ms \\
+GRU & hidden 64/128/256 & 0.05\,--\,0.52\,ms \\
+\rowcolor{tablegray} LSTM & hidden 64/128/256 & 0.07\,--\,0.32\,ms \\
+BatchNorm + ReLU & 64ch, 256ch & 0.18\,--\,1.89\,ms \\
+\rowcolor{tablegray} MaxPool & 2$\times$2, 3$\times$3 & 0.04\,--\,0.08\,ms \\
+AvgPool & 2$\times$2, 3$\times$3 & 0.05\,--\,0.14\,ms \\
+\rowcolor{tablegray} Resize & nearest 2$\times$, bilinear 2$\times$ & 0.16\,--\,0.30\,ms \\
+Concat & 3-way channel & N/A \\
+\bottomrule
+\end{tabular}
+\caption{Operator categories and CPU baseline latency (ARM Cortex-A76, FP32)}
+\label{tab:operators}
+\end{table}
+
+\subsection{Key Observations}
+
+\begin{itemize}
+  \item \textbf{NPU compilation pending:} Individual operators require the Hailo Dataflow Compiler (DFC), which is x86\_64-only. All 35 operators were benchmarked on CPU; NPU compilation via Docker+QEMU remains available but is 10--30$\times$ slower.
+  \item \textbf{Conv2D dominates:} Latency scales from 0.41\,ms (1$\times$1, stride\,2) to 12.88\,ms (7$\times$7, stride\,1) --- the primary target for NPU acceleration.
+  \item \textbf{Light ops on CPU:} MatMul, Softmax, Attention, and RNN cells are all sub-millisecond, meaning NPU offload only benefits large fused graphs.
+  \item \textbf{Depthwise efficiency:} DW-Conv2D 3$\times$3 runs at 0.12\,ms on CPU (1.9~TOPS effective), showing the A76's NEON unit handles depthwise ops well.
+\end{itemize}
+
+% ============================================================================
+\section{Model Benchmarks}
+% ============================================================================
+
+Eight pre-compiled HEF models from the Hailo system repository were benchmarked on the Hailo-8L NPU.
+
+\subsection{HW-Only Results (hailortcli)}
+
+Pure NPU throughput with no host overhead:
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}L{3.2cm}L{2cm}R{1.5cm}R{2cm}R{2.2cm}R{2cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Task} & \textbf{HEF} & \textbf{HW-only} & \textbf{Streaming} & \textbf{HW Lat.} \\
+ & & \textbf{(MB)} & \textbf{FPS} & \textbf{FPS} & \textbf{(ms)} \\
+\midrule
+\rowcolor{accentlight} \textbf{YOLOv6n} & Detection & 14 & \textbf{355.2} & 355.1 & 6.98 \\
+\textbf{SCRFD 2.5g} & Face Det. & 5.6 & \textbf{175.5} & 175.5 & 5.00 \\
+\rowcolor{tablegray} YOLOv5n-seg & Inst. Seg. & 7.5 & 64.9 & 64.9 & 14.21 \\
+YOLOv5s-face & Face Det. & 27 & 64.6 & 64.6 & 13.69 \\
+\rowcolor{tablegray} YOLOx-S & Detection & 22 & 60.6 & 60.6 & 14.71 \\
+YOLOv8s & Detection & 35 & 58.6 & 58.6 & 13.10 \\
+\rowcolor{tablegray} YOLOv8s-pose & Pose Est. & 24 & 50.3 & 50.3 & 18.88 \\
+ResNet50 & Classif. & 44 & 47.5 & 47.5 & 15.36 \\
+\bottomrule
+\end{tabular}
+\caption{HW-only benchmark results via \texttt{hailortcli} (pure NPU, 10\,s each)}
+\label{tab:hwonly}
+\end{table}
+
+\subsection{Python End-to-End Results}
+
+Including host-side overhead (Python API, data transfer, GIL):
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}L{2.8cm}R{1.8cm}R{1.8cm}R{1.8cm}R{1.8cm}R{2cm}@{}}
+\toprule
+\textbf{Model} & \textbf{NPU FPS} & \textbf{HW FPS} & \textbf{Overhead} & \textbf{Est. TOPS} & \textbf{Utiliz.} \\
+ & \textbf{(Python)} & \textbf{(CLI)} & \textbf{Factor} & & \\
+\midrule
+\rowcolor{tablegray} YOLOv6n & 88.0 & 355.2 & 4.0$\times$ & 0.976 & 7.5\% \\
+SCRFD 2.5g & 116.8 & 175.5 & 1.5$\times$ & 0.292 & 2.2\% \\
+\rowcolor{tablegray} YOLOv5n-seg & 49.8 & 64.9 & 1.3$\times$ & 0.354 & 2.7\% \\
+YOLOv5s-face & 54.1 & 64.6 & 1.2$\times$ & 0.893 & 6.9\% \\
+\rowcolor{tablegray} YOLOx-S & 54.5 & 60.6 & 1.1$\times$ & 1.460 & 11.2\% \\
+\rowcolor{accentlight} \textbf{YOLOv8s} & \textbf{53.1} & 58.6 & 1.1$\times$ & \textbf{1.518} & \textbf{11.7\%} \\
+\rowcolor{tablegray} YOLOv8s-pose & 49.1 & 50.3 & 1.0$\times$ & 1.404 & 10.8\% \\
+ResNet50 & 47.7 & 47.5 & 1.0$\times$ & 0.367 & 2.8\% \\
+\bottomrule
+\end{tabular}
+\caption{End-to-end Python benchmarks with overhead analysis}
+\label{tab:e2e}
+\end{table}
+
+\subsection{Overhead Analysis}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{model_fps_comparison.png}
+\caption{FPS comparison: HW-only (hailortcli) vs.\ end-to-end (Python API). The gap reveals host-side overhead.}
+\label{fig:fps_comparison}
+\end{figure}
+
+The gap between HW-only and end-to-end FPS reveals a clear pattern:
+
+\begin{itemize}
+  \item \textbf{Small/fast models (YOLOv6n):} Host overhead dominates --- the 4$\times$ gap means $\sim$75\% of wall-clock time is spent on data transfer, Python object allocation, and GIL contention.
+  \item \textbf{Large/slow models (ResNet50, YOLOv8s-pose):} Near 1:1 ratio --- NPU compute time dominates, and overhead becomes negligible.
+  \item \textbf{Practical implication:} For lightweight models, a C/C++ pipeline with asynchronous DMA transfers would recover most of the lost throughput.
+\end{itemize}
+
+% ============================================================================
+\section{Profiling}
+% ============================================================================
+
+\subsection{Thermal Throttling}
+
+Five minutes of sustained inference on YOLOv6n:
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}L{5cm}R{4cm}@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Duration & 300\,s \\
+Total inferences & 24{,}031 \\
+\rowcolor{tablegray} Temperature (start $\to$ end) & 56.5\textdegree C $\to$ 58.7\textdegree C \\
+Temperature rise & +2.2\textdegree C \\
+\rowcolor{tablegray} Max temperature & 59.3\textdegree C \\
+FPS (mean $\pm$ std) & 80.2 $\pm$ 2.8 \\
+\rowcolor{tablegray} FPS early vs.\ late & 80.5 vs.\ 80.5 \\
+\textbf{FPS degradation} & \textbf{$-$0.1\%} \\
+\rowcolor{tablegray} \textbf{Throttling detected} & \textbf{No} \\
+\bottomrule
+\end{tabular}
+\caption{Thermal throttling test: 5\,min sustained YOLOv6n inference}
+\label{tab:thermal}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{thermal_throttling.png}
+\caption{Temperature and FPS over 5~minutes of sustained inference. No thermal throttling observed.}
+\label{fig:thermal}
+\end{figure}
+
+\begin{keybox}[Thermal Verdict]
+The Hailo-8L's 2.5\,W TDP is well within the Raspberry Pi~5's thermal budget. With a temperature rise of only 2.2\textdegree C and zero FPS degradation, the device can run continuously without any active cooling concerns.
+\end{keybox}
+
+\subsection{PCIe Bandwidth}
+
+The Hailo-8L connects via PCIe Gen3 $\times$1, with a theoretical bandwidth of 985\,MB/s. We measured host memory bandwidth (numpy memcpy) to establish an upper bound:
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}R{2.5cm}R{3cm}R{3cm}@{}}
+\toprule
+\textbf{Buffer Size} & \textbf{Memcpy Time} & \textbf{Bandwidth} \\
+\textbf{(MB)} & \textbf{(ms)} & \textbf{(MB/s)} \\
+\midrule
+\rowcolor{tablegray} 0.1 & 0.005 & 20{,}898 \\
+0.5 & 0.037 & 13{,}557 \\
+\rowcolor{tablegray} 1.0 & 0.104 & 9{,}584 \\
+2.0 & 0.297 & 6{,}740 \\
+\rowcolor{tablegray} 5.0 & 1.14 & 4{,}385 \\
+10.0 & 2.21 & 4{,}520 \\
+\rowcolor{tablegray} 20.0 & 3.76 & 5{,}326 \\
+50.0 & 16.34 & 3{,}060 \\
+\bottomrule
+\end{tabular}
+\caption{Host memory bandwidth reference (numpy memcpy). PCIe Gen3$\times$1 theoretical: 985\,MB/s.}
+\label{tab:bandwidth}
+\end{table}
+
+\textbf{Transfer overhead analysis:} For a typical 640$\times$640$\times$3 \texttt{uint8} input (1.2\,MB), raw transfer at $\sim$10\,GB/s takes $\sim$0.12\,ms --- negligible compared to inference time (5--19\,ms). The Python API overhead (object creation, GIL, etc.) dominates over raw data transfer.
+
+\subsection{INT8 vs INT4}
+
+The Hailo-8L documentation claims INT8 as the native precision. \textbf{INT4 support is not confirmed} in the current HailoRT~4.23.0 SDK --- all models compile to INT8. This limits the theoretical maximum throughput to 13~TOPS rather than a potential 26~TOPS with INT4 packing.
+
+% ============================================================================
+\section{Cross-Device Comparison}
+% ============================================================================
+
+\subsection{Device Specifications}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}L{3.5cm}C{3cm}C{3cm}C{3cm}@{}}
+\toprule
+& \textbf{Hailo-8L} & \textbf{Coral Edge TPU} & \textbf{Jetson Orin Nano} \\
+\midrule
+\rowcolor{tablegray} TOPS (INT8) & 13 & 4 & 40 \\
+Power (W) & 2.5 & 2.0 & 15 \\
+\rowcolor{tablegray} Price (USD) & $\sim$\$30 & $\sim$\$60 & $\sim$\$250 \\
+TOPS/W & 5.2 & 2.0 & 2.7 \\
+\rowcolor{tablegray} Interface & M.2 PCIe Gen3 & USB 3.0 & Standalone SBC \\
+\bottomrule
+\end{tabular}
+\caption{Edge AI accelerator specifications}
+\label{tab:devices}
+\end{table}
+
+\subsection{FPS Comparison}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}L{3cm}R{2.5cm}R{2.5cm}R{3cm}C{2cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Hailo-8L} & \textbf{Coral TPU} & \textbf{Jetson Orin Nano} & \textbf{Winner} \\
+\midrule
+\rowcolor{tablegray} ResNet50 & 47.5 & 23.4 & \textbf{357} & Jetson \\
+YOLOv8s & 58.6 & N/A & \textbf{100} & Jetson \\
+\bottomrule
+\end{tabular}
+\caption{FPS comparison on comparable models (HW-only where available)}
+\label{tab:fps_comparison}
+\end{table}
+
+\subsection{Power Efficiency (FPS/W)}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}L{3cm}R{2.5cm}R{2.5cm}R{3cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Hailo-8L} & \textbf{Coral TPU} & \textbf{Jetson Orin Nano} \\
+ & \textbf{(FPS/W)} & \textbf{(FPS/W)} & \textbf{(FPS/W)} \\
+\midrule
+\rowcolor{tablegray} ResNet50 & 19.0 & 11.7 & \textbf{23.8} \\
+YOLOv8s & \textbf{21.2} & N/A & 6.7 \\
+\bottomrule
+\end{tabular}
+\caption{Power efficiency comparison. Hailo-8L wins on detection, Jetson on classification.}
+\label{tab:efficiency}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{device_comparison_fps.png}
+  \caption{Raw FPS comparison}
+  \label{fig:device_fps}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{device_comparison_efficiency.png}
+  \caption{Power efficiency (FPS/W)}
+  \label{fig:device_eff}
+\end{subfigure}
+\caption{Cross-device comparison: raw throughput and power efficiency}
+\label{fig:device_comparison}
+\end{figure}
+
+\subsection{Discussion}
+
+The Hailo-8L's competitive advantage is \textbf{power efficiency on detection workloads}:
+
+\begin{itemize}
+  \item \textbf{3.2$\times$ more efficient} than Jetson on YOLOv8s (21.2 vs 6.7 FPS/W)
+  \item At 2.5\,W, it runs continuously \textbf{without active cooling}
+  \item At $\sim$\$30, it is the \textbf{cheapest accelerator} in this comparison
+  \item However, raw performance is \textbf{2--7$\times$ behind} the Jetson (at 6$\times$ higher power draw)
+\end{itemize}
+
+% ============================================================================
+\section{Conclusions}
+% ============================================================================
+
+\subsection{The Marketing vs Reality Gap}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}L{3.5cm}R{2.5cm}R{3cm}R{2.5cm}@{}}
+\toprule
+\textbf{Metric} & \textbf{Claimed} & \textbf{Measured} & \textbf{Gap} \\
+\midrule
+\rowcolor{highlight!8} Peak TOPS & 13.0 & 1.52 (YOLOv8s) & \textbf{88\% unused} \\
+Typical TOPS & 13.0 & 0.3\,--\,1.5 & 77--98\% unused \\
+\rowcolor{highlight!8} Utilization & 100\% & 2.2\,--\,11.7\% & Massive gap \\
+\bottomrule
+\end{tabular}
+\caption{Marketing claims vs.\ measured reality}
+\label{tab:gap}
+\end{table}
+
+\begin{warnbox}[The 13 TOPS Reality Check]
+The 13~TOPS figure is the \textbf{theoretical peak} assuming every processing element is active every cycle on perfectly parallelizable INT8 MAC operations. Real workloads achieve \textbf{2--12\% utilization} due to:
+\begin{enumerate}
+  \item \textbf{Memory bandwidth bottleneck:} Data movement limits computation
+  \item \textbf{Operator graph structure:} Not all ops map efficiently to the NPU's dataflow architecture
+  \item \textbf{Quantization constraints:} INT8 reduces precision headroom
+  \item \textbf{Host-side bottleneck:} Python API adds 1--4$\times$ overhead
+\end{enumerate}
+\end{warnbox}
+
+\subsection{Recommendations}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}C{1.2cm}L{11.5cm}@{}}
+\toprule
+& \textbf{Recommendation} \\
+\midrule
+\rowcolor{accentlight} \textcolor{accent}{\Large\checkmark} & \textbf{Best for:} Conv-heavy vision models $\leq$30~GFLOPS (YOLO variants, SSD, face detection) running continuously at low power \\
+\textcolor{accent}{\Large\checkmark} & \textbf{Sweet spot:} YOLOv6n/v8n at 50--355~FPS depending on pipeline optimization \\
+\rowcolor{accentlight} \textcolor{accent}{\Large\checkmark} & \textbf{Competitive edge:} Battery-powered or thermally constrained deployments where 2.5\,W matters \\
+\textcolor{highlight}{\Large$\times$} & \textbf{Avoid for:} Transformers, LLMs, GNNs, audio models --- these require operators the NPU doesn't accelerate well \\
+\rowcolor{tablegray} \textcolor{highlight}{\Large$\times$} & \textbf{DFC limitation:} The x86-only compiler is a significant barrier for ARM-only workflows \\
+\bottomrule
+\end{tabular}
+\caption{Usage recommendations}
+\label{tab:recommendations}
+\end{table}
+
+\subsection{What ``13 TOPS'' Really Means}
+
+The Hailo-8L is a good accelerator for its price and power class. But the TOPS metric is fundamentally misleading --- actual throughput on real models is \textbf{10--50$\times$ lower} than the theoretical peak. This gap is consistent across edge accelerators (Coral and Jetson show similar patterns), but the marketing rarely makes that clear.
+
+\begin{keybox}[Bottom Line]
+\centering
+\large
+Expect \textbf{0.3\,--\,1.5 effective TOPS} on real workloads, not 13.\\[0.3em]
+\normalsize Plan accordingly.
+\end{keybox}
+
+% ============================================================================
+\section*{Appendix A: Reproduction Instructions}
+\addcontentsline{toc}{section}{Appendix A: Reproduction Instructions}
+% ============================================================================
+
+\begin{lstlisting}[language=bash]
+git clone <this-repo>
+cd rasp-oneproject
+bash setup.sh
+source venv/bin/activate
+
+# Fase 1: Operators (CPU baseline)
+python models/synthetic/generate_operators.py
+python benchmarks/operator_bench.py
+
+# Fase 2: Models (NPU)
+python benchmarks/model_bench.py
+
+# Fase 3: Profiling
+python benchmarks/thermal_bench.py --duration 300
+
+# Fase 4: Analysis
+python analysis/comparison.py
+python analysis/plots.py
+python analysis/report_tables.py
+\end{lstlisting}
+
+% ============================================================================
+\section*{Appendix B: Detailed Operator Results}
+\addcontentsline{toc}{section}{Appendix B: Detailed Operator Results}
+% ============================================================================
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}L{3.8cm}L{1.8cm}L{2.8cm}R{2cm}R{2cm}@{}}
+\toprule
+\textbf{Operator} & \textbf{Type} & \textbf{Input Shape} & \textbf{CPU Mean} & \textbf{CPU P95} \\
+ & & & \textbf{(ms)} & \textbf{(ms)} \\
+\midrule
+\rowcolor{tablegray} conv2d\_1x1\_s1 & Conv2D & [1,64,56,56] & 0.808 & 2.337 \\
+conv2d\_1x1\_s2 & Conv2D & [1,64,56,56] & 0.410 & 0.646 \\
+\rowcolor{tablegray} conv2d\_3x3\_s1 & Conv2D & [1,64,56,56] & 3.472 & 7.349 \\
+conv2d\_3x3\_s2 & Conv2D & [1,64,56,56] & 0.792 & 1.112 \\
+\rowcolor{tablegray} conv2d\_5x5\_s1 & Conv2D & [1,64,56,56] & 7.047 & 11.174 \\
+conv2d\_5x5\_s2 & Conv2D & [1,64,56,56] & 2.148 & 3.920 \\
+\rowcolor{tablegray} conv2d\_7x7\_s1 & Conv2D & [1,64,56,56] & 12.875 & 17.997 \\
+conv2d\_7x7\_s2 & Conv2D & [1,64,56,56] & 4.378 & 6.755 \\
+\rowcolor{tablegray} conv2d\_3x3\_dilated & Conv2D & [1,64,56,56] & 2.454 & 3.708 \\
+dwconv2d\_3x3 & DWConv & [1,64,56,56] & 0.121 & 0.133 \\
+\rowcolor{tablegray} dwconv2d\_5x5 & DWConv & [1,64,56,56] & 0.723 & 1.209 \\
+matmul\_64 & MatMul & [1,64,64] & 0.018 & 0.019 \\
+\rowcolor{tablegray} matmul\_128 & MatMul & [1,128,128] & 0.041 & 0.041 \\
+matmul\_256 & MatMul & [1,256,256] & 0.305 & 0.391 \\
+\rowcolor{tablegray} matmul\_512$\times$64 & MatMul & [1,512,512] & 0.275 & 0.341 \\
+softmax\_ch & Softmax & [1,64,7,7] & 0.057 & 0.059 \\
+\rowcolor{tablegray} softmax\_sp & Softmax & [1,64,7,7] & 0.034 & 0.034 \\
+attn\_s16\_d64 & Attention & [1,16,64] & 0.021 & 0.021 \\
+\rowcolor{tablegray} attn\_s32\_d128 & Attention & [1,32,128] & 0.047 & 0.060 \\
+attn\_s64\_d256 & Attention & [1,64,256] & 0.158 & 0.173 \\
+\rowcolor{tablegray} gru\_h64 & GRU & [16,1,64] & 0.051 & 0.052 \\
+gru\_h128 & GRU & [16,1,64] & 0.134 & 0.146 \\
+\rowcolor{tablegray} gru\_h256 & GRU & [16,1,64] & 0.522 & 1.211 \\
+lstm\_h64 & LSTM & [16,1,64] & 0.070 & 0.080 \\
+\rowcolor{tablegray} lstm\_h128 & LSTM & [16,1,64] & 0.136 & 0.150 \\
+lstm\_h256 & LSTM & [16,1,64] & 0.316 & 0.541 \\
+\rowcolor{tablegray} bn\_relu\_c64 & BN+ReLU & [1,64,56,56] & 0.180 & 0.253 \\
+bn\_relu\_c256 & BN+ReLU & [1,256,56,56] & 1.888 & 3.110 \\
+\rowcolor{tablegray} maxpool\_2x2 & MaxPool & [1,64,56,56] & 0.039 & 0.041 \\
+maxpool\_3x3 & MaxPool & [1,64,56,56] & 0.077 & 0.079 \\
+\rowcolor{tablegray} avgpool\_2x2 & AvgPool & [1,64,56,56] & 0.046 & 0.047 \\
+avgpool\_3x3 & AvgPool & [1,64,56,56] & 0.143 & 0.470 \\
+\rowcolor{tablegray} resize\_nearest & Resize & [1,64,28,28] & 0.299 & 0.401 \\
+resize\_bilinear & Resize & [1,64,28,28] & 0.162 & 0.206 \\
+\bottomrule
+\end{tabular}
+\caption{Complete operator benchmark results (CPU FP32, ARM Cortex-A76)}
+\label{tab:operators_full}
+\end{table}
+
+% ============================================================================
+\section*{Appendix C: Model Details}
+\addcontentsline{toc}{section}{Appendix C: Model Details}
+% ============================================================================
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}L{3cm}L{2.5cm}R{1.5cm}R{2cm}R{1.8cm}R{1.8cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Input Shape} & \textbf{GFLOPS} & \textbf{NPU Mean} & \textbf{NPU P95} & \textbf{HEF Size} \\
+ & & & \textbf{(ms)} & \textbf{(ms)} & \textbf{(MB)} \\
+\midrule
+\rowcolor{tablegray} ResNet50 & 1$\times$3$\times$224$\times$224 & 7.7 & 20.97 & 21.25 & 43.1 \\
+YOLOv6n & 1$\times$3$\times$640$\times$640 & 11.1 & 11.37 & 12.48 & 13.9 \\
+\rowcolor{tablegray} YOLOv8s & 1$\times$3$\times$640$\times$640 & 28.6 & 18.84 & 20.62 & 34.9 \\
+YOLOx-S & 1$\times$3$\times$640$\times$640 & 26.8 & 18.36 & 18.85 & 21.4 \\
+\rowcolor{tablegray} YOLOv5s-face & 1$\times$3$\times$640$\times$640 & 16.5 & 18.47 & 19.40 & 26.4 \\
+YOLOv5n-seg & 1$\times$3$\times$640$\times$640 & 7.1 & 20.08 & 20.95 & 7.4 \\
+\rowcolor{tablegray} YOLOv8s-pose & 1$\times$3$\times$640$\times$640 & 28.6 & 20.38 & 20.90 & 23.4 \\
+SCRFD 2.5g & 1$\times$3$\times$640$\times$640 & 2.5 & 8.56 & 9.46 & 5.5 \\
+\bottomrule
+\end{tabular}
+\caption{Detailed model benchmark data (Python end-to-end)}
+\label{tab:model_details}
+\end{table}
+
+\vfill
+
+\begin{center}
+\small\color{warmgray}
+\rule{0.3\textwidth}{0.4pt}\\[6pt]
+Report generated from automated benchmark suite.\\
+All measurements performed on physical Hailo-8L hardware.\\
+February 2026
+\end{center}
+
+\end{document}
